@@ -15,7 +15,7 @@ global-hotkey-host-gpui = { path = "../../crates/host-gpui", default-features = 
 [features]
 default = ["gpui-kit"]
 # GPUI Kit's `gpui-pre` snapshot, the default backend.
-gpui-kit = ["global-hotkey-host-gpui/gpui-kit"]
+gpui-kit = ["global-hotkey-host-gpui/gpui-kit", "gpui-kit/gpui-pre"]
 # GPUI Fast. It replaces the default backend, so it replaces the flavor
 # feature too: build it with `--no-default-features --features gpui-fast`.
 gpui-fast = ["global-hotkey-host-gpui/gpui-fast", "gpui-kit/gpui-fast"]
