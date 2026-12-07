@@ -131,17 +131,15 @@ impl GlobalHotkeyService {
         // X11/Windows/macOS events ignore it. Harmless when unused.
         backend.set_event_handler(forward);
 
-        // Bridge task runs on the GPUI main thread. The returned `Task` handle
-        // is intentionally dropped — dropping it does not cancel the spawned
-        // future, so the loop runs for the process lifetime. Async receive
-        // keeps the main thread responsive while idle.
+        // Bridge task runs on the GPUI main thread for the process lifetime.
+        // It must be detached: dropping an async-task `Task` cancels it.
         let app = cx.to_async();
         let registry_bridge = registry.clone();
         let backend_bridge = backend.clone();
         let recheck_pending_bridge = Arc::new(AtomicBool::new(false));
         let recheck_pending_task = Arc::clone(&recheck_pending_bridge);
         let app_bridge = app.clone();
-        let _bridge_task = cx.spawn(move |_cx: &mut AsyncApp| {
+        cx.spawn(move |_cx: &mut AsyncApp| {
             let app = app_bridge;
             async move {
                 while let Ok(msg) = bridge_rx.recv_async().await {
@@ -171,7 +169,8 @@ impl GlobalHotkeyService {
                     }
                 }
             }
-        });
+        })
+        .detach();
 
         Self {
             backend,
